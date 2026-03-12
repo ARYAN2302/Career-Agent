@@ -35,6 +35,14 @@ yarn-error.log*
 
 # vercel
 .vercel
+**/.vercel
+
+# python
+__pycache__/
+*.py[cod]
+
+# local app data
+backend/data/*.db
 
 # typescript
 *.tsbuildinfo

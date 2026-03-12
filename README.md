@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Career Portfolio Intelligence Agent (CPIA)
 
-## Getting Started
+JSO Phase-2 prototype for Part B: `Career Portfolio Intelligence Agent Dashboard`.
 
-First, run the development server:
+This is now a full multi-component system with:
+- Python FastAPI backend (core logic, persistence, events, role endpoints)
+- Next.js frontend (multi-dashboard UI)
+- SQLite storage for analyses and event logs
+- Gemini-backed enrichment with deterministic fallback
+
+Core analysis includes:
+- CV score signals
+- Job-search strategy quality
+- GitHub/Bitbucket project quality indicators
+- Skill gaps against target role
+
+## Tech Stack
+
+- Backend: Python 3.12, FastAPI, httpx, SQLite
+- Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- AI model: Gemini 2.0 Flash (optional, fallback supported)
+- Deploy target: Vercel (frontend) + Python service host (backend)
+
+## Local Setup
+
+1. Install frontend dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Configure frontend env:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Configure backend env:
 
-## Learn More
+```bash
+cp backend/.env.example backend/.env
+```
 
-To learn more about Next.js, take a look at the following resources:
+Set `GEMINI_API_KEY` in `backend/.env`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Install backend dependencies in the project venv:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+./.venv/bin/python -m pip install -r backend/requirements.txt
+```
 
-## Deploy on Vercel
+5. Run backend:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run dev:backend
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+6. Run frontend:
+
+```bash
+npm run dev:frontend
+```
+
+7. Open `http://localhost:3000`.
+
+## Validation
+
+```bash
+npm run lint
+npm run build
+npm run check:backend
+```
+
+## Key Files
+
+- `backend/app/main.py` - FastAPI routes and orchestration
+- `backend/app/service.py` - analysis generation and model integration
+- `backend/app/runtime.py` - planner, tool execution, memory retrieval, and policy guardrails
+- `backend/app/scoring.py` - deterministic scoring engine
+- `backend/app/store.py` - SQLite persistence and dashboard queries
+- `backend/app/models.py` - Pydantic API contracts
+- `src/app/page.tsx` - multi-dashboard frontend (User/HR/Admin/Licensing)
+- `docs/assignment-draft.md` - Part A/B/C draft answers
+- `docs/architecture.md` - architecture notes
+- `docs/demo-script.md` - live demo flow
+
+## API Endpoints
+
+- `POST /api/v1/analyze` - user analysis generation
+- `GET /api/v1/agent/status` - runtime status (planner, tools, memory, fallback mode)
+- `GET /api/v1/hr/queue` - HR consultant queue
+- `GET /api/v1/admin/metrics` - super admin analytics
+- `GET /api/v1/licensing/usage` - tenant licensing view
+- `GET /api/v1/admin/events` - audit/event logs
+
+`POST /api/v1/analyze` includes an `agent_trace` object with:
+- planner steps executed
+- tool list used in the run
+- memory retrieval summary
+- policy notes
+- fallback status (model vs heuristic mode)
+
+## Deployment
+
+Frontend (Vercel):
+1. Push repository to GitHub.
+2. Import project in Vercel.
+3. Set `NEXT_PUBLIC_API_BASE_URL` to your backend URL.
+4. Deploy.
+
+Backend:
+- Deploy FastAPI service to your preferred host (Render, Railway, Fly, VM, or container).
+- Provide env vars from `backend/.env.example`.
+- Expose port 8000 (or configured port) and update frontend base URL.
+
+Optional CLI path:
+
+```bash
+npx vercel
+npx vercel --prod
+```
